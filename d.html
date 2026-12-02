@@ -710,7 +710,13 @@ function makeVaultRenderer(canvas,geometry) {
   }
   const motionPreference=()=>{tour.hidden=!!reduced?.matches;if(reduced?.matches)pause();};
   motionPreference();reduced?.addEventListener?.('change',motionPreference);
-  const signal=document.querySelector('.rack-signal');
-  document.getElementById('result').addEventListener('calculated',()=>{signal.classList.remove('rack-emits');void signal.offsetWidth;signal.classList.add('rack-emits');});
+  const signal=document.querySelector('.rack-signal'), scale=document.querySelector('.hour-scale');
+  document.getElementById('result').addEventListener('calculated',({detail})=>{
+    if(scale)scale.dataset.reading=detail.atBoundary?'boundary':detail.qualifies?'above':'below';
+    signal.classList.remove('rack-emits');void signal.offsetWidth;signal.classList.add('rack-emits');
+  });
+  const resetMeter=()=>{if(scale)scale.dataset.reading='idle';signal.classList.remove('rack-emits');};
+  document.getElementById('calc').addEventListener('input',resetMeter);
+  document.getElementById('calc').addEventListener('submit',()=>{if(document.getElementById('result').hidden)resetMeter();});
 })();
 </script></body></html>
